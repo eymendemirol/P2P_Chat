@@ -1,86 +1,40 @@
-\# \[P2P_Chat\] - P2P Chat over Tailscale
+# P2P Chat over Tailscale
 
-A simple, secure, and serverless peer-to-peer chat application designed
-to run exclusively on your private \[Tailscale\](https://tailscale.com/)
-network.
+A small desktop chat app that connects two computers **directly**, with no central server, inside a private [Tailscale](https://tailscale.com/) network.
 
-\## Overview
+Tailscale gives every device a stable private IP (`100.x.x.x`) and encrypts all traffic with WireGuard. The app connects straight to the other person's Tailscale IP, so messages never pass through a server that could log them.
 
-This project provides a true P2P chat experience by leveraging the
-zero-configuration networking and end-to-end encryption of Tailscale.
-Instead of relying on a central server that can log messages or act as a
-single point of failure, this application connects peers directly using
-their stable Tailscale IP addresses.
+## Features
 
-All communication happens directly between your devices, secured by
-WireGuard®, and is only accessible to an authenticated user within your
-tailnet.
+- Text chat between two peers over TCP
+- File transfer
+- Voice over UDP (PyAudio)
+- Simple Tkinter interface
 
-\## Features
+## How it works
 
-\* \*\*Serverless P2P Architecture:\*\* No central server, no data
-logging, no intermediaries. \* \*\*Secure by Default:\*\* All traffic is
-automatically end-to-end encrypted by Tailscale\'s underlying
-WireGuard®-based protocol. \* \*\*Zero-Config Networking:\*\* Runs on
-your existing Tailscale network. No need to manage firewalls, open
-ports, or deal with complex NAT traversal. \* \*\*Private &
-Isolated:\*\* Only devices authenticated and present in your tailnet can
-discover or connect to each other. \* \*\*Ready to Use:\*\* No
-installation or building required. Just download the executable and run.
-\* \*\*You can transfer files.
+1. Both people are logged into the same Tailscale network.
+2. One side listens on its Tailscale IP (TCP port 5050, UDP 5051 for voice).
+3. The other side connects to that IP.
+4. Tailscale handles NAT traversal and encryption, so no ports need to be opened on the router.
 
-\## How It Works
+**Security note:** the app does not add its own encryption. Confidentiality comes from Tailscale's WireGuard tunnel, so it should only be used inside a tailnet, never over the open internet.
 
-1\. \*\*Tailscale Network:\*\* This application assumes all participants
-are logged into the same Tailscale network (tailnet). 2. \*\*Stable
-IPs:\*\* Each device on the tailnet has a stable, private IP address in
-the \`100.x.x.x\` range. 3. \*\*P2P Connection:\*\* The application
-binds to the host\'s Tailscale IP. To start a chat, you simply connect
-directly to the Tailscale IP of your peer. 4. \*\*Tailscale Magic:\*\*
-Tailscale handles all the complex networking (NAT traversal, encryption,
-and key exchange), providing a secure and stable connection as if the
-devices were on the same local network.
+## Run it
 
-\## Prerequisites
+**Windows:** download `P2PChat.exe` from the [Releases](../../releases) page.
 
-Before you begin, ensure you have the following installed on all
-participating machines:
+**From source:**
 
-1\. \*\*Tailscale:\*\* You must have a Tailscale account, and Tailscale
-must be installed and running. \* \[Download
-Tailscale\](https://tailscale.com/download) \* Run \`tailscale up\` to
-connect. 2. \*\*Windows OS:\*\* This application is provided as a
-Windows executable (\`.exe\`).
+```bash
+pip install -r P2P_Chat/requirements.txt
+python P2P_Chat/p2p_chat.py
+```
 
-\## Installation
+Find your Tailscale IP with `tailscale ip -4` and share it with the other person.
 
-You don\'t need to build this project from source. You can download the
-pre-compiled executable directly.
+## Tech
 
-1\. Download the \`\[p2p-chat.exe\]\` file directly from this
-repository\'s main page. 2. Save the \`.exe\` file to a new folder on
-your computer.
+Python · sockets (TCP/UDP) · threading · Tkinter · PyAudio · Tailscale
 
-\## Getting Started
-
-Follow these steps to start a chat between two peers (Peer A and Peer B)
-on your tailnet.
-
-1\. \*\*Ensure Tailscale is running\*\* on both devices. \`\`\`bash
-tailscale up \`\`\`
-
-2\. \*\*Find your Tailscale IPs.\*\* \* You can find your own IP with:
-\`tailscale ip -4\` \* You can find all device IPs in your \[Tailscale
-Admin Console\](https://login.tailscale.com/admin/machines). \* Let\'s
-assume: \* Peer A\'s IP is: \`100.10.20.30\` \* Peer B\'s IP is:
-\`100.10.20.40\`
-
-3\. \*\*Run the application.\*\*
-
-.\\p2p-chat.exe \`\`\`
-
-\*\*On Peer B (The \"connector\"):\*\*
-
-.\\p2p-chat.exe \--connect 100.10.20.30 \`\`\`
-
-4\. \*\*Start Chatting!\*\* The two peers are now connected directly.
+*An early learning project about networking and peer-to-peer connections.*
